@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2b0f61">
+<title>Pauzedeal</title>
+<style>
+  :root {
+    --ink: #15101c;
+    --paper: #fffaf0;
+    --pink: #ff4f8b;
+    --orange: #ff7a1a;
+    --yellow: #ffd23f;
+    --lime: #a6f03b;
+    --red: #ff5a4e;
+    --muted: #5c5566;
+    --onDark: rgba(255,255,255,.9);
+    --radius: 18px;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(circle at 10% -5%, #8b3dff 0, transparent 42%),
+      radial-gradient(circle at 110% 25%, #ff4f8b 0, transparent 38%),
+      radial-gradient(circle at -10% 100%, #ff7a1a 0, transparent 30%),
+      linear-gradient(180deg, #2b0f61 0%, #160632 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  .app {
+    max-width: 460px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+    padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; overflow-x: hidden;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; gap: 14px; animation: pop .3s cubic-bezier(.2,1.4,.4,1); }
+  .screen.active { display: flex; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  h1 {
+    font-size: 64px; line-height: .86; margin: 4px 0 0; font-weight: 900; letter-spacing: -2px;
+    text-transform: uppercase; color: var(--yellow); text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--ink);
+  }
+  h2 { font-size: 26px; line-height: 1.12; margin: 2px 0 0; font-weight: 900; letter-spacing: -.3px; }
+  p { margin: 0; line-height: 1.45; }
+  .muted { color: var(--onDark); font-size: 15px; }
+  .tiny { color: rgba(255,255,255,.78); font-size: 12px; }
+  .muted, .tiny { text-shadow: 0 1px 2px rgba(21,16,28,.75); }
+  .box .tiny, .fact .tiny, .nonecard .muted { text-shadow: none; }
+  .screen > p.tiny { align-self: center; background: rgba(21,16,28,.45); border-radius: 10px; padding: 3px 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  [tabindex="-1"]:focus { outline: none; }
+  :focus-visible { outline: 4px solid var(--yellow); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--ink); color: var(--yellow); border: 2px solid var(--yellow); border-radius: 99px;
+    padding: 5px 11px; font-size: 13px; font-weight: 800;
+  }
+  .hero-emoji { font-size: 44px; display: flex; gap: 6px; }
+  .hero-emoji span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  .hero-emoji span:nth-child(2) { animation-delay: .3s; } .hero-emoji span:nth-child(3) { animation-delay: .6s; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+  .box {
+    background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .box ul { margin: 0; padding-left: 18px; }
+  .box li { margin: 6px 0; line-height: 1.4; font-size: 15px; }
+  .box .tiny { color: var(--muted); }
+  .spacer { flex: 1; }
+  button { font: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btn {
+    width: 100%; padding: 16px; border-radius: 16px; background: var(--yellow); color: var(--ink);
+    font-weight: 900; font-size: 19px; text-transform: uppercase; letter-spacing: .5px;
+    border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.ghost { background: transparent; color: #fff; border: 3px solid rgba(255,255,255,.55); box-shadow: none; text-transform: none; font-size: 17px; }
+  .check {
+    display: flex; gap: 12px; align-items: flex-start; background: var(--lime); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 16px; padding: 14px; font-weight: 800; line-height: 1.35; box-shadow: var(--shadow);
+  }
+  .check input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .choice {
+    background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px;
+    padding: 15px 10px; font-size: 17px; font-weight: 800; text-align: center; box-shadow: var(--shadow);
+    transition: transform .08s, box-shadow .08s, background .15s;
+  }
+  .stack .choice { text-align: left; padding: 14px 16px; }
+  .grid3 .choice { padding: 14px 4px; font-size: 16px; overflow-wrap: anywhere; }
+  .choice:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .choice.on { background: var(--lime); transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+  /* story as a group chat */
+  .chat { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .bubble {
+    max-width: 85%; background: var(--paper); color: var(--ink); border: 3px solid var(--ink);
+    border-radius: 18px 18px 18px 4px; padding: 11px 14px; font-size: 18px; font-weight: 700; line-height: 1.35;
+    box-shadow: var(--shadow); opacity: 0; animation: msg .35s ease forwards;
+  }
+  .bubble.me { align-self: flex-end; background: var(--lime); border-radius: 18px 18px 4px 18px; }
+  .bubble:nth-child(1) { animation-delay: .1s; } .bubble:nth-child(2) { animation-delay: .7s; }
+  .bubble:nth-child(3) { animation-delay: 1.3s; } .bubble:nth-child(4) { animation-delay: 1.9s; }
+  @keyframes msg { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+  .who { font-size: 12px; font-weight: 900; color: var(--pink); display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .5px; }
+  .story { font-size: 56px; text-align: center; margin-top: 10px; }
+
+  /* progress */
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .counter { background: var(--ink); color: var(--yellow); border: 2px solid var(--yellow); border-radius: 99px; padding: 3px 10px; font-weight: 900; font-size: 13px; white-space: nowrap; }
+  .progress { height: 12px; background: rgba(255,255,255,.18); border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--lime); transition: width .25s; }
+
+  /* swipe */
+  .deck { position: relative; height: 360px; margin-top: 6px; }
+  .card {
+    position: absolute; inset: 0; background: var(--c, var(--paper)); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 20px; text-align: center; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    transition: transform .28s ease, opacity .28s ease;
+  }
+  .card .emoji {
+    font-size: 84px; line-height: 1; width: 150px; height: 150px; border-radius: 50%; background: #fff;
+    border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+  }
+  .card .name { font-size: 27px; font-weight: 900; letter-spacing: -.3px; }
+  .card .size { color: var(--muted); font-size: 15px; font-weight: 600; }
+  .card .price { background: var(--ink); color: var(--yellow); border-radius: 99px; padding: 6px 16px; font-size: 24px; font-weight: 900; margin-top: 4px; }
+  .stamp {
+    position: absolute; top: 20px; padding: 6px 14px; border-radius: 12px; font-weight: 900; font-size: 26px;
+    border: 3px solid var(--ink); opacity: 0; box-shadow: 3px 3px 0 var(--ink);
+  }
+  .stamp.yes { left: 18px; background: var(--lime); color: var(--ink); transform: rotate(-12deg); }
+  .stamp.no { right: 18px; background: var(--red); color: #fff; transform: rotate(12deg); }
+  .swipebtns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .swipebtns button {
+    padding: 16px; border-radius: 18px; font-size: 22px; font-weight: 900; border: 3px solid var(--ink);
+    box-shadow: 0 6px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .swipebtns button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+  .bno { background: var(--red); color: #fff; }
+  .byes { background: var(--lime); color: var(--ink); }
+
+  /* build */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tile {
+    position: relative; background: var(--c, var(--paper)); color: var(--ink); border: 3px solid var(--ink);
+    border-radius: 16px; padding: 10px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s;
+  }
+  .tile .e { font-size: 36px; }
+  .tile .n { font-size: 12.5px; font-weight: 800; line-height: 1.15; min-height: 29px; display: flex; align-items: center; text-align: center; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; }
+  @media (max-width: 345px) { .tile .n { font-size: 11.5px; } .tile .e { font-size: 32px; } }
+  .tile .p { font-size: 12px; font-weight: 800; }
+  .tile.on { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); outline: 4px solid var(--yellow); outline-offset: 2px; }
+  .tile.on::after {
+    content: "✓"; position: absolute; top: -10px; right: -8px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--lime); border: 3px solid var(--ink); font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .bag {
+    display: flex; align-items: center; gap: 10px; background: var(--paper); color: var(--ink);
+    border: 3px dashed var(--ink); border-radius: 16px; padding: 10px 12px; min-height: 62px;
+  }
+  .bag .items { font-size: 30px; flex: 1; letter-spacing: 2px; }
+  .bag .items.empty { font-size: 16px; font-weight: 800; letter-spacing: 0; color: var(--muted); }
+  .bag .sum { font-weight: 900; background: var(--ink); color: var(--yellow); border-radius: 99px; padding: 4px 10px; font-size: 14px; }
+  .bag .sum:empty { display: none; }
+
+  /* price */
+  .bigprice { font-size: 80px; font-weight: 900; text-align: center; color: var(--yellow); margin: 18px 0 4px; letter-spacing: -2px; text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--ink); }
+  .bigprice.unset { color: rgba(255,255,255,.85); }
+  .pricerow { display: flex; align-items: center; gap: 10px; }
+  .pricerow input { flex: 1; }
+  .step {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--paper); color: var(--ink);
+    border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-size: 26px; font-weight: 900; line-height: 1;
+  }
+  .step:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .hint { text-align: center; font-weight: 800; color: var(--yellow); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: rgba(255,255,255,.2); border: 3px solid var(--ink); border-radius: 99px; outline: none; }
+  input[type=range]:focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--ink); }
+
+  /* words */
+  label.q, span.q { font-weight: 900; font-size: 17px; display: block; margin-bottom: 8px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; border-radius: 14px;
+    border: 3px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+  }
+  input[type=text]:focus, textarea:focus { outline: 4px solid var(--yellow); outline-offset: 1px; }
+  textarea { min-height: 78px; resize: vertical; }
+
+  /* result */
+  .dealcard {
+    background: linear-gradient(150deg, var(--pink), var(--orange) 55%, var(--yellow)); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 26px; padding: 22px 20px; box-shadow: 8px 8px 0 var(--ink);
+    text-align: center; transform: rotate(-2deg); margin: 6px 4px 8px;
+  }
+  .dealcard .label { display: inline-block; background: var(--ink); color: var(--yellow); border-radius: 99px; padding: 4px 12px; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 900; }
+  .dealcard .dname { font-size: 34px; font-weight: 900; margin: 10px 0 6px; word-break: break-word; line-height: 1; }
+  .dealcard .demo { font-size: 50px; letter-spacing: 6px; }
+  .dealcard .dprice { display: inline-block; font-size: 28px; font-weight: 900; margin-top: 8px; background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 2px 16px; }
+  .dealcard .dplace { font-size: 15px; font-weight: 800; margin-top: 8px; }
+  .nonecard { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 26px; padding: 22px 20px; text-align: center; box-shadow: 8px 8px 0 var(--ink); transform: rotate(-1.5deg); }
+  .nonecard .big { font-size: 50px; }
+  .nonecard .muted { color: var(--muted); }
+  .fact { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .fact strong { font-size: 18px; }
+  .fact .tiny { color: var(--muted); }
+  .thanks { text-align: center; font-weight: 900; font-size: 22px; color: var(--yellow); }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; border: 2px solid var(--ink); border-radius: 3px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .testbanner { display: none; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 800; text-align: center; padding: 6px; border-radius: 10px; margin-bottom: 10px; border: 2px solid var(--ink); }
+  .err { color: var(--yellow); font-weight: 800; display: none; }
+  .expo-next { display: none; }
+  @media (prefers-reduced-motion: reduce) { .screen, .bubble, .hero-emoji span { animation: none; opacity: 1; } .card, .progress > div { transition: none; } .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="testbanner" id="testbanner" role="status"></div>
+  <noscript><p class="box">Zet JavaScript aan om dit spel te spelen.</p></noscript>
+
+  <!-- 0. Start and consent -->
+  <section class="screen active" id="s-start">
+    <div class="hero-emoji" aria-hidden="true"><span>🔔</span><span>🛒</span><span>🍓</span></div>
+    <h1 tabindex="-1">Pauze<br>deal</h1>
+    <div class="chips"><span class="chip"><span aria-hidden="true">⏱ </span>3 min</span><span class="chip"><span aria-hidden="true">🔒 </span>anoniem</span><span class="chip">16 t/m 18 jaar</span></div>
+    <p class="muted" style="font-size:16px">Een spelletje voor mijn schoolonderzoek: wat koop je in de pauze in de supermarkt bij school, en wat zou je liever willen? Jij denkt mee.</p>
+    <div class="box">
+      <ul>
+        <li><strong>Vrijwillig.</strong> Stoppen kan altijd: sluit dit scherm. Er gaat pas iets naar mij als je op <em>Verstuur</em> drukt.</li>
+        <li><strong>Anoniem.</strong> Geen naam, geen e-mail, geen foto. Daardoor kan ik je antwoorden later niet meer terugvinden.</li>
+        <li><strong>Waarvoor?</strong> Alleen voor mijn onderzoeksverslag. Ik mag korte zinnen die je typt zonder naam gebruiken. Docenten die mijn werk beoordelen kunnen de antwoorden zien.</li>
+        <li>Typ geen namen of andere persoonlijke dingen in de tekstvakjes.</li>
+      </ul>
+      <p class="tiny" style="margin-top:8px">Student Hotelschool The Hague · onderzoeksnummer 202610-1361 · vragen? Stel ze aan wie jou deze link stuurde.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="consent"> Ik ben 18 of ouder, of mijn ouder vond het goed dat ik meedoe.</label>
+    <div class="spacer"></div>
+    <button class="btn" id="b-start" disabled>Ik doe mee</button>
+  </section>
+
+  <!-- 0b. Already played -->
+  <section class="screen" id="s-done-before">
+    <div class="story" aria-hidden="true">🙌</div>
+    <h2 tabindex="-1">Je hebt al meegedaan. Dank je!</h2>
+    <p class="muted">Speelt iemand anders op deze telefoon? Dan kan dat hieronder.</p>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="b-again">Iemand anders speelt</button>
+  </section>
+
+  <!-- 1. Age -->
+  <section class="screen" id="s-age">
+    <h2 tabindex="-1">Hoe oud ben je?</h2>
+    <div class="grid3" id="ages"></div>
+  </section>
+
+  <!-- 1b. Not the target age -->
+  <section class="screen" id="s-stop">
+    <div class="story" aria-hidden="true">👋</div>
+    <h2 tabindex="-1">Dit spel is voor 16 t/m 18 jaar.</h2>
+    <p>Dank je voor je interesse! Er is niets verstuurd.</p>
+  </section>
+
+  <!-- 2. Story -->
+  <section class="screen" id="s-story">
+    <h2 tabindex="-1"><span aria-hidden="true">🔔 </span>De bel gaat. Pauze!</h2>
+    <div class="chat">
+      <p class="bubble"><span class="who">Groepsapp</span>supermarkt? 🛒</p>
+      <p class="bubble"><span class="who">Groepsapp</span>we staan al binnen hoor</p>
+      <p class="bubble me">kom eraan 🏃</p>
+      <p class="bubble"><span class="who">Spel</span>Je ziet zo <span id="ncards"></span> dingen. Zou jij het pakken? Veeg naar rechts = ja, naar links = nee. Of tik op de knoppen.</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="b-story">Naar binnen →</button>
+  </section>
+
+  <!-- 3. Swipe: all cards, also what students buy now (honest baseline) -->
+  <section class="screen" id="s-swipe">
+    <div class="row"><h2 tabindex="-1" style="font-size:17px;margin:0">Zou je dit pakken in de pauze?</h2><span class="counter" id="swipecount"></span></div>
+    <div class="progress" aria-hidden="true"><div id="swipebar"></div></div>
+    <div class="deck" id="deck" aria-hidden="true"></div>
+    <p class="sr-only" id="cardsay" aria-live="polite"></p>
+    <div class="swipebtns">
+      <button class="bno" id="b-no" aria-label="Nee, zou ik niet pakken"><span aria-hidden="true">✕ </span>Nee</button>
+      <button class="byes" id="b-yes" aria-label="Ja, zou ik pakken"><span aria-hidden="true">✓ </span>Ja</button>
+    </div>
+    <p class="tiny" id="pricenote"></p>
+  </section>
+
+  <!-- 4. Build: only the shelf of existing Schijf van Vijf products (never called "gezond") -->
+  <section class="screen" id="s-build">
+    <h2 tabindex="-1">Stel: de supermarkt maakt een pauzedeal</h2>
+    <p class="muted">Met deze producten maakt de supermarkt bij school een deal: samen voor één prijs. Kies 1, 2 of 3 dingen die jij zou pakken. Niks voor jou? Dat mag ook: kies dan onderaan <em>Ik zou hier niks van pakken</em>.</p>
+    <div class="bag"><span class="items" id="bagitems"></span><span class="sum" id="bagsum"></span></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="btn" id="b-build" disabled>Verder</button>
+    <button class="btn ghost" id="b-none">Ik zou hier niks van pakken</button>
+  </section>
+
+  <!-- 5. Price -->
+  <section class="screen" id="s-price">
+    <h2 tabindex="-1">Wat mag jouw deal samen kosten?</h2>
+    <p class="muted" id="loose"></p>
+    <div class="bigprice unset" id="pricev" aria-hidden="true">€ ?</div>
+    <p class="hint" id="pricehint">Schuif om jouw prijs te kiezen</p>
+    <div class="pricerow">
+      <button class="step" id="b-minus" aria-label="10 cent minder">−</button>
+      <input type="range" id="price" min="0.5" max="5" step="0.1" value="2.7" aria-label="Prijs van je deal">
+      <button class="step" id="b-plus" aria-label="10 cent meer">+</button>
+    </div>
+    <div class="row tiny" aria-hidden="true"><span>€0,50</span><span>€5,00</span></div>
+    <div class="spacer"></div>
+    <button class="btn" id="b-price" disabled>Verder</button>
+  </section>
+
+  <!-- 6. Place -->
+  <section class="screen" id="s-place">
+    <h2 tabindex="-1">Waar in de winkel moet jouw deal liggen?</h2>
+    <div class="grid2" id="places"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="b-place" disabled>Verder</button>
+  </section>
+
+  <!-- 7. Instead of, or on top of? -->
+  <section class="screen" id="s-swap">
+    <h2 tabindex="-1">Zou je deze deal pakken in plaats van wat je nu meestal in de pauze koopt?</h2>
+    <div class="stack" id="swaps"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="b-swap" disabled>Verder</button>
+  </section>
+
+  <!-- 8. Words (deal route) -->
+  <section class="screen" id="s-words">
+    <h2 class="sr-only" tabindex="-1">Jouw deal in je eigen woorden</h2>
+    <div>
+      <label class="q" for="dname">Geef je deal een naam</label>
+      <input type="text" id="dname" maxlength="30" placeholder="bijv. De Snelle Hap" autocomplete="off">
+    </div>
+    <div>
+      <label class="q" for="why">Waarom zou jij deze deal pakken?</label>
+      <textarea id="why" maxlength="160" placeholder="In je eigen woorden, 1 zin is genoeg"></textarea>
+    </div>
+    <div>
+      <span class="q" id="shareq">Zou je dit met je vrienden delen (samen opeten)?</span>
+      <div class="grid3" id="share" role="group" aria-labelledby="shareq"></div>
+    </div>
+    <div>
+      <label class="q" for="other">Welk ander product uit de supermarkt zou jij in een pauzedeal willen?</label>
+      <textarea id="other" maxlength="160" placeholder="Mag leeg blijven"></textarea>
+    </div>
+    <p class="tiny">Geen namen of persoonlijke dingen invullen.</p>
+    <p class="err" id="senderr" role="alert">Versturen lukte niet. Check je internet en probeer het opnieuw. Je antwoorden blijven bewaard.</p>
+    <button class="btn" id="b-send">Verstuur ✓</button>
+  </section>
+
+  <!-- 8b. Nothing from this shelf: what holds you back? -->
+  <section class="screen" id="s-none">
+    <h2 tabindex="-1" id="noneq">Oké, eerlijk! Wat houdt je tegen?</h2>
+    <p class="muted">Kies wat klopt. Meer dan één mag.</p>
+    <div class="stack" id="barriers" role="group" aria-labelledby="noneq"></div>
+    <div>
+      <label class="q" for="change">Wat zou er moeten veranderen zodat je wél iets van deze producten pakt?</label>
+      <textarea id="change" maxlength="160" placeholder="In je eigen woorden"></textarea>
+    </div>
+    <div>
+      <label class="q" for="other2">Welk ander product uit de supermarkt zou jij in een pauzedeal willen?</label>
+      <textarea id="other2" maxlength="160" placeholder="Mag leeg blijven"></textarea>
+    </div>
+    <p class="tiny">Geen namen of persoonlijke dingen invullen.</p>
+    <p class="err" id="senderr2" role="alert">Versturen lukte niet. Check je internet en probeer het opnieuw. Je antwoorden blijven bewaard.</p>
+    <button class="btn" id="b-send2">Verstuur ✓</button>
+  </section>
+
+  <!-- 9. Result -->
+  <section class="screen" id="s-result">
+    <p class="thanks" tabindex="-1" id="r-thanks">Verstuurd! Dank je wel <span aria-hidden="true">🙌</span></p>
+    <div class="dealcard" id="dealcard">
+      <div class="label">Mijn pauzedeal</div>
+      <div class="dname" id="r-name"></div>
+      <div class="demo" id="r-emo" aria-hidden="true"></div>
+      <div class="dprice" id="r-price"></div>
+      <div class="dplace" id="r-place"></div>
+    </div>
+    <div class="nonecard" id="nonecard">
+      <div class="big" aria-hidden="true">🗣️</div>
+      <p style="font-weight:800;font-size:20px">Jouw mening telt ook</p>
+      <p class="muted">Juist als je hier niks van zou pakken, wil ik weten waarom.</p>
+    </div>
+    <div class="fact">
+      <p><strong id="r-svv"></strong></p>
+      <p class="tiny" style="margin-top:4px" id="r-svvnote">De Schijf van Vijf is de richtlijn van het Voedingscentrum. Dit is geen cijfer, gewoon een feitje.</p>
+    </div>
+    <p class="muted" style="text-align:center;font-weight:700" id="r-tip">Maak een screenshot en vergelijk je deal met je vrienden.</p>
+    <button class="btn" id="b-shareit">Deel je deal</button>
+    <p class="tiny" style="text-align:center" id="sharemsg" aria-live="polite">Wil een vriend(in) ook meedoen? Die kan de link vragen aan wie hem jou stuurde.</p>
+    <button class="btn expo-next" id="b-expo-next">Volgende speler</button>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   SETTINGS: the only part you should need to change.
+   ===================================================================== */
+const CONFIG = {
+  // Google Form "formResponse" address and the entry numbers of its questions.
+  // Empty = test mode: nothing is sent, the answers are shown in the console.
+  // Connected 18 Dec 2026 to "Pauzedeal ronde 1" in the student's Google account.
+  FORM_ACTION: "https://docs.google.com/forms/d/e/1FAIpQLSeoNo6ObFFW-AUgEO-7FvTsSrPR_h1gmQhHtqev1ApD7mC2yQ/formResponse",
+  ENTRY: {
+    versie: "479842916", leeftijd: "621288673", ja: "538257554", nee: "650030771",
+    deal: "17287327", prijs: "1859761926", plek: "1020705366", inplaats: "1602926789",
+    naam: "627642595", waarom: "314289948", delen: "87520776", waaromniet: "809299700",
+    verandering: "392966790", ander: "1238760864"
+  },
+  VERSIE: "ronde1-v2",
+  PRICES_NOTE: "Prijzen: Albert Heijn, 17 en 18 december 2026 (zonder Bonus)"
+};
+
+// The product cards. svv = in the Schijf van Vijf. Only svv:true items appear on the deal shelf.
+// svv checked 18 Dec 2026 with the ah.nl "Schijf van Vijf" filter. Prices without Bonus:
+// ah.nl on 17 Dec, except the banana, water and triangel (store shelf, 18 Dec) and the fruit cup (ah.nl, 18 Dec).
+// (\u00AD in a name = a hidden hyphen, so long words break neatly on small phones.)
+const ITEMS = [
+  // What students carried most in the three counts (honest baseline in the swipe round)
+  { id: "frikandelbroodje", name: "Frikandel\u00ADbroodje", size: "1 stuk", price: 0.99, emoji: "🌭", svv: false },
+  { id: "saucijzenbroodje", name: "Saucijzen\u00ADbroodje", size: "1 stuk", price: 0.99, emoji: "🥖", svv: false },
+  { id: "kaasbroodje",      name: "Kaas\u00ADbroodje",      size: "1 stuk", price: 0.99, emoji: "🧀", svv: false },
+  { id: "kaneelbroodje",    name: "Kaneel\u00ADbroodje",    size: "1 stuk", price: 0.59, emoji: "🥐", svv: false },
+  { id: "icetea",           name: "Ice tea green",    size: "flesje 0,5 l", price: 0.65, emoji: "🧃", svv: false },
+  // Existing products expected in the Schijf van Vijf (the deal shelf)
+  { id: "meergranenbol",    name: "Meergranen\u00ADtriangel", size: "1 stuk, van de bakery", price: 0.69, emoji: "🥯", svv: true },
+  { id: "bananen",          name: "Banaan",           size: "1 stuk (los)", price: 0.40, emoji: "🍌", svv: true },
+  { id: "fruitbakje",       name: "Bakje ananas-appel-druif", size: "vers gesneden, 150 g", price: 2.59, emoji: "🍍", svv: true },
+  { id: "skyr",             name: "Skyr naturel",     size: "bak 500 g", price: 1.49, emoji: "🥛", svv: true },
+  { id: "cherrytomaatjes",  name: "Cherry\u00ADtomaatjes",  size: "bakje 250 g", price: 1.05, emoji: "🍅", svv: true },
+  { id: "snackkomkommer",   name: "Snack\u00ADkomkommer",   size: "bakje 230 g", price: 2.29, emoji: "🥒", svv: true },
+  { id: "cashews",          name: "Cashewmix ongezouten", size: "zakje 100 g", price: 2.49, emoji: "🥜", svv: true },
+  { id: "water",            name: "Water",            size: "flesje 0,5 l", price: 0.29, emoji: "💧", svv: true }
+];
+
+const AGES = ["Jonger dan 16", "16", "17", "18", "19 of ouder"];
+// last: true = always shown last; the other options are shuffled per player (against order bias).
+const PLACES = [
+  { id: "ingang", emoji: "🚪", label: "Bij de ingang" },
+  { id: "bakery", emoji: "🥐", label: "Bij de broodjes" },
+  { id: "kassa",  emoji: "🧾", label: "Bij de kassa" },
+  { id: "koeling", emoji: "❄️", label: "In de koeling" },
+  { id: "maakt-niet-uit", emoji: "🤷", label: "Maakt niet uit", last: true }
+];
+// Fixed order on purpose: it runs from "replaces" to "doesn't buy anything now".
+const SWAPS = [
+  { id: "in-plaats-van", emoji: "🔁", label: "Ja, in plaats daarvan" },
+  { id: "erbij", emoji: "➕", label: "Erbij, naast wat ik nu koop" },
+  { id: "nee", emoji: "✋", label: "Nee, toch niet" },
+  { id: "koop-niks", emoji: "🙅", label: "Ik koop nu meestal niks in de pauze" }
+];
+const BARRIERS = [
+  { id: "te-duur", emoji: "💸", label: "Te duur" },
+  { id: "niet-lekker", emoji: "😕", label: "Vind ik niet lekker" },
+  { id: "vult-niet", emoji: "🍽️", label: "Vult niet genoeg" },
+  { id: "vrienden", emoji: "👯", label: "Mijn vrienden pakken dit niet" },
+  { id: "onhandig", emoji: "🚶", label: "Niet handig om onderweg te eten" },
+  { id: "plek", emoji: "📍", label: "Ligt niet waar ik langsloop" },
+  { id: "anders", emoji: "✏️", label: "Iets anders (schrijf hieronder)", last: true }
+];
+const SHARE = [{ id: "Ja", label: "Ja" }, { id: "Misschien", label: "Misschien" }, { id: "Nee", label: "Nee" }];
+
+/* =====================================================================
+   Modes
+   ?test=1  : test answers, saved in the Form as TEST-... (or nothing sent if no Form is connected)
+   ?expo=1  : Expo stand demo. Nothing is ever sent, every age can play,
+              "Volgende speler" and 3 minutes without a tap start over.
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+const EXPO = params.has("expo");
+const TEST = EXPO || params.has("test") || !CONFIG.FORM_ACTION;
+const DONE_KEY = "pauzedeal-" + CONFIG.VERSIE + "-verstuurd";
+const SAVE_KEY = "pauzedeal-" + CONFIG.VERSIE + "-voortgang";
+const SHELF = ITEMS.filter((i) => i.svv);
+const PASTELS = ["#ffd6e0", "#ffe8a3", "#c9f2c7", "#cde7ff", "#e6d4ff", "#ffd8b8", "#d4f5ef"];
+ITEMS.forEach((it, i) => { it.color = PASTELS[i % PASTELS.length]; });
+
+const $ = (id) => document.getElementById(id);
+const euro = (v) => "€" + v.toFixed(2).replace(".", ",");
+const byId = (id) => ITEMS.find((i) => i.id === id);
+const plain = (s) => s.replace(/\u00AD/g, "");
+
+// Storage can be blocked (private mode, some in-app browsers): never let that break the game.
+function storage(kind) { try { const s = window[kind]; s.setItem("pd-check", "1"); s.removeItem("pd-check"); return s; } catch (e) { return null; } }
+const LOCAL = storage("localStorage");
+const SESSION = storage("sessionStorage");
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Shuffle the options, but keep the "last: true" one at the end.
+function shuffledIds(list) {
+  return shuffle(list.filter((o) => !o.last).map((o) => o.id)).concat(list.filter((o) => o.last).map((o) => o.id));
+}
+
+function freshState() {
+  return {
+    screen: "s-start", age: null, order: [], pos: 0, yes: [], no: [], deal: [], price: null, priceFor: "",
+    place: null, swap: null, share: null, barriers: [], route: null, sent: false,
+    shelfOrder: shuffle(SHELF.map((i) => i.id)), placeOrder: shuffledIds(PLACES), barrierOrder: shuffledIds(BARRIERS),
+    text: { dname: "", why: "", other: "", change: "", other2: "" }
+  };
+}
+let state = freshState();
+
+/* ---------- saving progress (same tab only; wiped after sending) ---------- */
+function save() {
+  if (!SESSION || EXPO) return;
+  try {
+    if (state.sent || state.screen === "s-start" || state.screen === "s-stop") SESSION.removeItem(SAVE_KEY);
+    else SESSION.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* full or blocked: play on without saving */ }
+}
+function load() {
+  if (!SESSION || EXPO) return null;
+  try {
+    const s = JSON.parse(SESSION.getItem(SAVE_KEY) || "null");
+    // Only use it if it fits this version of the game.
+    if (!s || !$(s.screen) || !Array.isArray(s.order) || s.order.some((id) => !byId(id))) return null;
+    if (s.shelfOrder.length !== SHELF.length) return null;
+    return Object.assign(freshState(), s);
+  } catch (e) { return null; }
+}
+
+/* ---------- screens ---------- */
+const RENDER = {};
+function show(id) {
+  state.screen = id;
+  if (RENDER[id]) RENDER[id]();
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+  // Screen readers: start reading at the new screen's title.
+  const head = $(id).querySelector("[tabindex='-1']");
+  if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
+  if (id !== "s-start" && id !== "s-done-before" && id !== "s-result") armBack();
+  save();
+  idle();
+}
+
+/* ---------- the phone's back button: one step back inside the game ---------- */
+let backArmed = !!(history.state && history.state.pauzedeal);
+function armBack() {
+  if (backArmed) return;
+  try { history.pushState({ pauzedeal: 1 }, ""); backArmed = true; } catch (e) { /* ignore */ }
+}
+const BACK = {
+  "s-age": "s-start", "s-story": "s-age", "s-stop": "s-age",
+  "s-price": "s-build", "s-none": "s-build", "s-place": "s-price", "s-swap": "s-place", "s-words": "s-swap"
+};
+function goBack() {
+  const cur = state.screen;
+  if (cur === "s-swipe" || cur === "s-build") {
+    if (cur === "s-swipe" && state.pos === 0) { show("s-story"); return true; }
+    undoSwipe();
+    return true;
+  }
+  if (cur === "s-none") { state.route = null; state.barriers = []; }
+  if (BACK[cur]) { show(BACK[cur]); return BACK[cur] !== "s-start"; }
+  return false;
+}
+window.addEventListener("popstate", () => {
+  backArmed = false;
+  if (state.sent) return;
+  if (goBack() && state.screen !== "s-start") armBack();
+});
+
+/* ---------- one-choice and more-choice button groups ---------- */
+function choiceButton(o) {
+  const b = document.createElement("button");
+  b.className = "choice";
+  b.dataset.id = o.id;
+  b.setAttribute("aria-pressed", "false");
+  if (o.emoji) { const e = document.createElement("span"); e.setAttribute("aria-hidden", "true"); e.textContent = o.emoji + " "; b.appendChild(e); }
+  b.appendChild(document.createTextNode(o.label));
+  return b;
+}
+function mark(containerId, chosen) {
+  $(containerId).querySelectorAll(".choice").forEach((c) => {
+    const on = Array.isArray(chosen) ? chosen.includes(c.dataset.id) : c.dataset.id === chosen;
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function single(containerId, options, key, buttonId) {
+  options.forEach((o) => {
+    const b = choiceButton(o);
+    b.onclick = () => {
+      state[key] = o.id;
+      mark(containerId, o.id);
+      if (buttonId) $(buttonId).disabled = false;
+      save();
+    };
+    $(containerId).appendChild(b);
+  });
+}
+function orderButtons(containerId, ids) {
+  const box = $(containerId);
+  ids.forEach((id) => { const b = box.querySelector('[data-id="' + id + '"]'); if (b) box.appendChild(b); });
+}
+
+/* ---------- banners and first screen ---------- */
+if (TEST) {
+  const b = $("testbanner");
+  b.style.display = "block";
+  b.textContent = EXPO ? "EXPO-DEMO: er wordt niets verstuurd"
+    : CONFIG.FORM_ACTION ? "TESTMODUS: dit antwoord wordt als TEST opgeslagen"
+    : "TESTMODUS: er wordt niets verstuurd (nog geen formulier gekoppeld)";
+}
+$("pricenote").textContent = CONFIG.PRICES_NOTE;
+$("ncards").textContent = ITEMS.length;
+$("consent").onchange = (e) => { $("b-start").disabled = !e.target.checked; };
+$("b-start").onclick = () => show("s-age");
+$("b-again").onclick = () => { state = freshState(); resetFields(); show("s-start"); };
+
+/* ---------- age ---------- */
+AGES.forEach((a) => {
+  const b = document.createElement("button");
+  b.className = "choice";
+  b.textContent = a;
+  b.onclick = () => {
+    if (!EXPO && (a === AGES[0] || a === AGES[AGES.length - 1])) { state.age = null; show("s-stop"); return; }
+    state.age = a;
+    show("s-story");
+  };
+  $("ages").appendChild(b);
+});
+
+/* ---------- story ---------- */
+$("b-story").onclick = () => {
+  if (!state.order.length) { state.order = shuffle(ITEMS.map((i) => i.id)); state.pos = 0; state.yes = []; state.no = []; }
+  show("s-swipe");
+};
+
+/* ---------- swipe deck ---------- */
+function cardEl(item) {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.style.setProperty("--c", item.color);
+  c.innerHTML = '<div class="stamp yes">JA</div><div class="stamp no">NEE</div>' +
+    '<div class="emoji"></div><div class="name"></div><div class="size"></div><div class="price"></div>';
+  c.querySelector(".emoji").textContent = item.emoji;
+  c.querySelector(".name").textContent = item.name;
+  c.querySelector(".size").textContent = item.size;
+  c.querySelector(".price").textContent = item.price == null ? "prijs: zie winkel" : euro(item.price);
+  return c;
+}
+function renderDeck() {
+  const deck = $("deck"), n = state.order.length;
+  deck.innerHTML = "";
+  $("swipecount").textContent = Math.min(state.pos + 1, n) + " / " + n;
+  $("swipebar").style.width = (state.pos / n * 100) + "%";
+  if (state.pos >= n) return;
+  if (state.pos + 1 < n) {
+    const next = cardEl(byId(state.order[state.pos + 1]));
+    next.style.transform = "scale(.95) translateY(10px)";
+    deck.appendChild(next);
+  }
+  const item = byId(state.order[state.pos]);
+  const top = cardEl(item);
+  deck.appendChild(top);
+  enableDrag(top);
+  $("cardsay").textContent = "Kaart " + (state.pos + 1) + " van " + n + ": " + plain(item.name) + ", " + item.size + ", " +
+    (item.price == null ? "prijs in de winkel" : euro(item.price));
+}
+RENDER["s-swipe"] = renderDeck;
+let busy = false;
+function decide(yes) {
+  if (busy || state.screen !== "s-swipe" || state.pos >= state.order.length) return;
+  busy = true;
+  const id = state.order[state.pos];
+  (yes ? state.yes : state.no).push(id);
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* not allowed */ } }
+  const top = $("deck").lastElementChild;
+  if (top) {
+    top.style.transform = "translateX(" + (yes ? 480 : -480) + "px) rotate(" + (yes ? 18 : -18) + "deg)";
+    top.style.opacity = "0";
+  }
+  setTimeout(() => {
+    state.pos++;
+    busy = false;
+    if (state.pos >= state.order.length) { state.deal = []; show("s-build"); }
+    else { renderDeck(); save(); }
+  }, 230);
+}
+// Back button while swiping: show the last card again.
+function undoSwipe() {
+  if (state.pos === 0) return;
+  state.pos--;
+  const id = state.order[state.pos];
+  [state.yes, state.no].forEach((l) => { const i = l.lastIndexOf(id); if (i >= 0) l.splice(i, 1); });
+  state.deal = [];
+  show("s-swipe");
+}
+$("b-yes").onclick = () => decide(true);
+$("b-no").onclick = () => decide(false);
+function enableDrag(el) {
+  let x0 = null, dx = 0;
+  const yes = el.querySelector(".stamp.yes"), no = el.querySelector(".stamp.no");
+  el.addEventListener("pointerdown", (e) => {
+    if (busy) return;
+    x0 = e.clientX; dx = 0; el.style.transition = "none";
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 20) + "deg)";
+    yes.style.opacity = Math.max(0, Math.min(1, dx / 90));
+    no.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+  });
+  const end = () => {
+    if (x0 === null) return;
+    x0 = null;
+    el.style.transition = "";
+    if (dx > 90) decide(true);
+    else if (dx < -90) decide(false);
+    else { el.style.transform = ""; yes.style.opacity = 0; no.style.opacity = 0; }
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+
+/* ---------- deal shelf (shown in a shuffled order per player, against position bias) ---------- */
+function looseTotal() { return state.deal.reduce((s, id) => s + (byId(id).price || 0), 0); }
+function unknownPriced() { return state.deal.map(byId).filter((i) => i.price == null); }
+RENDER["s-build"] = () => {
+  const t = $("tiles");
+  t.innerHTML = "";
+  state.shelfOrder.map(byId).forEach((item) => {
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.style.setProperty("--c", item.color);
+    b.innerHTML = '<span class="e" aria-hidden="true"></span><span class="n"></span><span class="p"></span>';
+    b.querySelector(".e").textContent = item.emoji;
+    b.querySelector(".n").textContent = item.name;
+    b.querySelector(".p").textContent = item.price == null ? "prijs: winkel" : euro(item.price);
+    const sync = () => { const on = state.deal.includes(item.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); };
+    b.onclick = () => {
+      const i = state.deal.indexOf(item.id);
+      if (i >= 0) state.deal.splice(i, 1);
+      else if (state.deal.length < 3) state.deal.push(item.id);
+      else return;
+      sync();
+      updateBag();
+      save();
+    };
+    sync();
+    t.appendChild(b);
+  });
+  updateBag();
+};
+function updateBag() {
+  const el = $("bagitems");
+  el.classList.toggle("empty", state.deal.length === 0);
+  el.textContent = state.deal.length ? state.deal.map((id) => byId(id).emoji).join(" ") : "🛍️ nog leeg";
+  $("bagsum").textContent = state.deal.length && state.deal.some((id) => byId(id).price != null)
+    ? "los " + euro(looseTotal()) + (unknownPriced().length ? " +" : "") : "";
+  $("b-build").disabled = state.deal.length === 0;
+}
+$("b-build").onclick = () => {
+  if (!state.deal.length) return;
+  state.route = "deal";
+  // A different deal than last time (after going back) needs a new price.
+  if (state.priceFor !== state.deal.join(",")) { state.price = null; state.priceFor = ""; }
+  show("s-price");
+};
+$("b-none").onclick = () => { state.route = "niks"; state.deal = []; show("s-none"); };
+
+/* ---------- price: the slider starts in the middle with no number shown (less anchoring) ---------- */
+RENDER["s-price"] = () => {
+  const unknown = unknownPriced().map((i) => plain(i.name).toLowerCase());
+  const known = state.deal.some((id) => byId(id).price != null);
+  $("loose").textContent = !known
+    ? "De losse prijs van de " + unknown.join(" en de ") + " staat alleen in de winkel. Wat zou jij voor je deal betalen?"
+    : "Los kost dit nu " + euro(looseTotal()) + (unknown.length ? " plus de " + unknown.join(" en de ") : "") + ". Wat zou jij ervoor betalen?";
+  if (state.price == null) {
+    $("price").value = "2.7";
+    $("pricev").textContent = "€ ?";
+    $("pricev").classList.add("unset");
+    $("pricehint").style.visibility = "visible";
+    $("price").setAttribute("aria-valuetext", "nog niet gekozen");
+    $("b-price").disabled = true;
+  } else {
+    $("price").value = String(state.price);
+    setPrice(state.price);
+  }
+};
+function setPrice(v) {
+  state.price = Math.round(Math.min(5, Math.max(0.5, Number(v))) * 10) / 10;
+  state.priceFor = state.deal.join(",");
+  $("price").value = String(state.price);
+  $("pricev").textContent = euro(state.price);
+  $("pricev").classList.remove("unset");
+  $("pricehint").style.visibility = "hidden";
+  $("price").setAttribute("aria-valuetext", euro(state.price));
+  $("b-price").disabled = false;
+}
+$("price").oninput = (e) => setPrice(e.target.value);
+$("price").onchange = (e) => { setPrice(e.target.value); save(); };
+$("b-minus").onclick = () => { setPrice((state.price == null ? Number($("price").value) : state.price) - 0.1); save(); };
+$("b-plus").onclick = () => { setPrice((state.price == null ? Number($("price").value) : state.price) + 0.1); save(); };
+$("b-price").onclick = () => { if (state.price != null) show("s-place"); };
+
+/* ---------- place, instead-of, share ---------- */
+single("places", PLACES, "place", "b-place");
+single("swaps", SWAPS, "swap", "b-swap");
+single("share", SHARE, "share", null);
+RENDER["s-place"] = () => { orderButtons("places", state.placeOrder); mark("places", state.place); $("b-place").disabled = !state.place; };
+RENDER["s-swap"] = () => { mark("swaps", state.swap); $("b-swap").disabled = !state.swap; };
+RENDER["s-words"] = () => { mark("share", state.share); };
+$("b-place").onclick = () => { if (state.place) show("s-swap"); };
+$("b-swap").onclick = () => { if (state.swap) show("s-words"); };
+
+/* ---------- barriers (more than one allowed) ---------- */
+BARRIERS.forEach((o) => {
+  const b = choiceButton(o);
+  b.onclick = () => {
+    const i = state.barriers.indexOf(o.id);
+    if (i >= 0) state.barriers.splice(i, 1); else state.barriers.push(o.id);
+    mark("barriers", state.barriers);
+    save();
+  };
+  $("barriers").appendChild(b);
+});
+RENDER["s-none"] = () => { orderButtons("barriers", state.barrierOrder); mark("barriers", state.barriers); };
+
+/* ---------- typed answers are kept while playing ---------- */
+const TEXTS = ["dname", "why", "other", "change", "other2"];
+TEXTS.forEach((k) => { $(k).addEventListener("input", () => { state.text[k] = $(k).value; save(); }); });
+function resetFields() { TEXTS.forEach((k) => { $(k).value = ""; }); $("consent").checked = false; $("b-start").disabled = true; }
+
+/* ---------- send (the 14 Form fields: names and order fixed) ---------- */
+function answers() {
+  const deal = state.route === "deal";
+  const t = (k) => (state.text[k] || "").trim();
+  return {
+    versie: (TEST ? "TEST-" : "") + CONFIG.VERSIE,
+    leeftijd: state.age,
+    ja: state.yes.join(", "),
+    nee: state.no.join(", "),
+    deal: deal ? state.deal.join(", ") : "niks",
+    prijs: deal ? state.price.toFixed(2) : "",
+    plek: deal ? state.place : "",
+    inplaats: deal ? state.swap : "",
+    naam: deal ? t("dname") : "",
+    waarom: deal ? t("why") : "",
+    delen: deal ? (state.share || "") : "",
+    waaromniet: deal ? "" : state.barriers.join(", "),
+    verandering: deal ? "" : t("change"),
+    ander: deal ? t("other") : t("other2")
+  };
+}
+async function post(a) {
+  if (navigator.onLine === false) throw new Error("offline");
+  const body = new URLSearchParams();
+  Object.keys(a).forEach((k) => { if (CONFIG.ENTRY[k]) body.append("entry." + CONFIG.ENTRY[k], a[k]); });
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+  try {
+    // no-cors: Google Forms gives no readable answer; a network error still throws.
+    // keepalive: the answer still goes out if the player closes the page straight after.
+    await fetch(CONFIG.FORM_ACTION, { method: "POST", mode: "no-cors", body, keepalive: true, signal: ctrl ? ctrl.signal : undefined });
+  } finally { if (timer) clearTimeout(timer); }
+}
+let sending = false;
+async function send(btn, err) {
+  if (state.sent || sending) return;
+  sending = true;
+  btn.disabled = true;
+  btn.textContent = "Bezig met versturen…";
+  err.style.display = "none";
+  const a = answers();
+  try {
+    if (CONFIG.FORM_ACTION && !EXPO) await post(a);
+    else console.log(EXPO ? "EXPO, niet verstuurd:" : "TESTMODUS, niet verstuurd:", a);
+    window.__lastAnswers = a;
+    state.sent = true;
+    if (!TEST && LOCAL) { try { LOCAL.setItem(DONE_KEY, "1"); } catch (e) { /* ignore */ } }
+    save();
+    showResult(a);
+  } catch (e) {
+    err.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "Probeer opnieuw";
+  } finally { sending = false; }
+}
+$("b-send").onclick = () => send($("b-send"), $("senderr"));
+$("b-send2").onclick = () => send($("b-send2"), $("senderr2"));
+
+/* ---------- result ---------- */
+function showResult(a) {
+  const deal = state.route === "deal";
+  if (EXPO) $("r-thanks").firstChild.textContent = "Klaar! Dit was een demo, er is niets verstuurd ";
+  $("dealcard").style.display = deal ? "block" : "none";
+  $("nonecard").style.display = deal ? "none" : "block";
+  if (deal) {
+    const items = state.deal.map(byId);
+    $("r-name").textContent = a.naam || "Naamloze deal";
+    $("r-emo").textContent = items.map((i) => i.emoji).join(" ");
+    $("r-price").textContent = euro(state.price);
+    const place = PLACES.find((p) => p.id === state.place);
+    $("r-place").textContent = place ? place.emoji + " " + place.label : "";
+  } else {
+    $("r-tip").textContent = "Vergelijk met je vrienden: wat zouden zij pakken?";
+    $("b-shareit").textContent = "Deel dat je meedeed";
+  }
+  // The fact is about the swipe round (what they said yes to), not a grade of the deal.
+  const yes = state.yes.map(byId);
+  const nIn = yes.filter((i) => i.svv).length;
+  $("r-svv").textContent = yes.length === 0
+    ? "Je zei bij geen enkel ding ja."
+    : "Van de " + yes.length + " dingen waar je ja tegen zei, " + (nIn === 1 ? "staat er 1" : "staan er " + nIn) + " in de Schijf van Vijf.";
+  $("r-svvnote").style.display = yes.length === 0 ? "none" : "block";
+  if (EXPO) {
+    $("b-shareit").style.display = "none";
+    $("sharemsg").style.display = "none";
+    $("r-tip").style.display = "none";
+    $("b-expo-next").style.display = "block";
+  }
+  show("s-result");
+  confetti();
+}
+function confetti() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ffd23f", "#ff4f8b", "#a6f03b", "#ff7a1a", "#8b3dff", "#ffffff"];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.setAttribute("aria-hidden", "true");
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    c.style.animationDelay = (Math.random() * .4) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3800);
+  }
+}
+$("b-shareit").onclick = async () => {
+  let text;
+  if (state.route === "deal") {
+    const items = state.deal.map(byId);
+    text = "Mijn pauzedeal: " + (answers().naam || "Naamloze deal") + " " +
+      items.map((i) => i.emoji).join("") + " voor " + euro(state.price) + ". Wat zou jij kiezen?";
+  } else {
+    text = "Ik speelde Pauzedeal, een spelletje over wat je in de pauze koopt. Wat zou jij kiezen?";
+  }
+  text += " Wil je ook spelen? Vraag de link aan wie hem mij stuurde.";
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    $("sharemsg").textContent = "Gekopieerd! Plak het in je groepsapp.";
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // the player closed the share menu
+    $("sharemsg").textContent = "Delen lukt hier niet. Maak een screenshot van je deal.";
+  }
+};
+
+/* ---------- Expo: start over for the next visitor ---------- */
+let idleTimer = null;
+function restartExpo() { location.replace(location.pathname + location.search); }
+function idle() {
+  if (!EXPO) return;
+  clearTimeout(idleTimer);
+  if (state.screen !== "s-start") idleTimer = setTimeout(restartExpo, 180000);
+}
+if (EXPO) {
+  ["pointerdown", "keydown", "input"].forEach((ev) => document.addEventListener(ev, idle, true));
+  $("b-expo-next").onclick = restartExpo;
+}
+
+/* ---------- start ---------- */
+(function start() {
+  if (!TEST && LOCAL && LOCAL.getItem(DONE_KEY)) { show("s-done-before"); return; }
+  const saved = load();
+  if (saved && !saved.sent) {
+    state = saved;
+    TEXTS.forEach((k) => { $(k).value = state.text[k] || ""; });
+    $("consent").checked = true;
+    $("b-start").disabled = false;
+    show(state.screen === "s-result" ? "s-start" : state.screen);
+  }
+})();
+</script>
+</body>
+</html>
